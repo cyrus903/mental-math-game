@@ -273,16 +273,35 @@
   @media (max-width: 380px) {
     .level-grid { grid-template-columns: 1fr; }
   }
+
+  /* ===== v1.1.1：手機直向（約 360–430px）遊戲中畫面不需 scroll，全部收進首屏 ===== */
+  @media (max-width: 430px) {
+    body { padding: 8px; }
+    #screen-game { padding: 12px 12px; border-radius: 20px; }
+    #timer-bar-wrap { height: 14px; margin-bottom: 4px; }
+    #timer-text { font-size: 18px; margin-bottom: 4px; }
+    #star-progress { font-size: 16px; letter-spacing: 2px; }
+    #progress { font-size: 14px; margin-bottom: 2px; }
+    #score { font-size: 16px; margin-bottom: 6px; }
+    #question-wrap { margin-bottom: 4px; padding: 2px; }
+    #question { font-size: 38px; padding: 12px; border-radius: 18px; }
+    #bubble { min-height: 22px; font-size: 16px; margin-bottom: 4px; }
+    .options { gap: 10px; margin-bottom: 4px; }
+    .option { min-height: 68px; min-width: 0; font-size: 28px; border-width: 3px; border-radius: 20px; }
+    .feedback-badge { top: -12px; right: -12px; width: 48px; height: 48px; font-size: 28px; border-width: 3px; }
+    .mascot-mini { position: absolute; right: 12px; bottom: 8px; font-size: 32px; }
+    #screen-game { position: relative; }
+  }
 </style>
 </head>
 <body>
 
 <!-- ===== S1 開始頁：吉祥物主視覺＋明亮橙黃背景 ===== -->
 <div id="screen-start" class="screen active">
-  <div class="mascot" id="mascot-start">🐲</div>
+  <div class="mascot" id="mascot-start">🐱</div>
   <h1 class="title">心算大挑戰！</h1>
   <p class="subtitle">限時挑戰你的心算力，20 題看你多厲害！</p>
-  <div class="mascot-say">🐲 算算龍：「一起來玩吧！」</div>
+  <div class="mascot-say">🐱 算數貓：「一起來玩吧！」</div>
   <br>
   <button class="btn" id="btn-start">開始遊戲 🚀</button>
 </div>
@@ -294,7 +313,7 @@
     <h2>選擇難度</h2>
     <span style="width:80px"></span>
   </div>
-  <div class="mascot-say">🐲 算算龍：「選一個吧！」</div>
+  <div class="mascot-say">🐱 算數貓：「選一個吧！」</div>
   <div class="level-grid">
     <!-- Level 1：10 以內加減（運算元與結果 ≤10），每題限時 20 秒 -->
     <div class="level-card" data-level="1">
@@ -332,7 +351,7 @@
     <button class="option" id="opt-2"></button>
     <button class="option" id="opt-3"></button>
   </div>
-  <div class="mascot-mini" id="mascot-game">🐲</div>
+  <div class="mascot-mini" id="mascot-game">🐱</div>
 </div>
 
 <!-- 超時全屏提示（S4） -->
@@ -341,7 +360,7 @@
 <!-- ===== S6 結束成績頁：三級鼓勵語＋彩帶＋吉祥物表情切換 ===== -->
 <div id="screen-result" class="screen">
   <h2 class="result-title">🎉 成績單</h2>
-  <div class="mascot" id="mascot-result">🐲</div>
+  <div class="mascot" id="mascot-result">🐱</div>
   <div class="result-msg" id="result-msg"></div>
   <div class="stars" id="result-stars"></div>
   <div class="result-table" id="result-table"></div>
@@ -354,14 +373,15 @@
 <script>
 "use strict";
 /* =========================================================
- * 小學生心算練習遊戲 v1.1
+ * 小學生心算練習遊戲 v1.1.1
  * 規格依據：scope-v1.1.md / ux-v1.1.md / question-rules.md
+ * v1.1.1 變更：1) 吉祥物改名「算數貓」→「算數貓」（🐱 → 🐱）；2) 手機直向遊戲中畫面不需 scroll（media query 收緊 spacing／字體／選項高度）
  * v1.1 變更（嚴格按 scope-v1.1，不加新功能）：
  *   1. 難度改為 2 級，僅加減：
  *      Level 1 = 10 以內加減（運算元與結果 ≤10）、Level 2 = 20 以內加減（運算元與結果 ≤20）
  *      移除乘除與原 Level 3；限時沿用 L1 20s / L2 15s
  *   2. 遊戲中回饋：答對綠色 ✓、答錯紅色 ✗（徽章在被點選項右上角）
- *   3. 趣味化 layout：2 張難度卡、心算龍吉祥物、星星進度條、combo 鼓勵語
+ *   3. 趣味化 layout：2 張難度卡、算數貓吉祥物、星星進度條、combo 鼓勵語
  * 局格式：固定 20 題，每題獨立限時，單題超時視為未作答並跳下一題。
  * ========================================================= */
 
@@ -687,7 +707,7 @@ function endGame() {
   // 依答對率分級鼓勵語與星級；≥90% 慶祝、其他打氣
   let msg, stars, mascotFace;
   if (rate >= 90)      { msg = "太厲害了！"; stars = "⭐⭐⭐"; mascotFace = "🎉"; }
-  else if (rate >= 70) { msg = "做得好！";   stars = "⭐⭐";   mascotFace = "🐲"; }
+  else if (rate >= 70) { msg = "做得好！";   stars = "⭐⭐";   mascotFace = "🐱"; }
   else                 { msg = "繼續加油！"; stars = "⭐";   mascotFace = "💪"; }
   document.getElementById("mascot-result").textContent = mascotFace;
   document.getElementById("result-msg").textContent = msg;
