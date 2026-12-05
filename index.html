@@ -5,32 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>心算大挑戰！</title>
 <style>
-  /* ===== 基礎樣式：明亮活潑、大字體、大按鈕，小學生友善 ===== */
+  /* ===== 基礎樣式（ux-v1.1 §1.1）：全站 ≤5 色（橙黃／天空藍／開心綠／溫和紅／可可棕），大、圓、亮 ===== */
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
-    background: linear-gradient(180deg, #FFE9B8 0%, #FFF7E6 100%);
-    color: #333;
+    background: linear-gradient(180deg, #FFB627 0%, #FFF7E0 100%); /* 陽光橙黃 → 淺底 */
+    color: #4A3728; /* 深可可棕文字（比純黑柔和） */
     min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 16px;
   }
-  /* 頁面容器（每次只顯示一個畫面） */
+  /* 頁面容器（每次只顯示一個畫面），圓角 ≥24px */
   .screen {
     width: 100%;
     max-width: 560px;
     text-align: center;
-    background: #fff;
-    border-radius: 24px;
-    box-shadow: 0 8px 24px rgba(0,0,0,.12);
+    background: #FFF7E0;
+    border-radius: 28px;
+    box-shadow: 0 8px 24px rgba(74,55,40,.18);
     padding: 32px 24px;
     display: none;
   }
   .screen.active { display: block; }
 
-  /* ===== 大按鈕（≥64px、間距充足） ===== */
+  /* 背景淡淡星星裝飾（低對比、不干擾閱讀） */
+  body::before {
+    content: "✦  ✧  ✦";
+    position: fixed;
+    top: 12px; left: 0; right: 0;
+    text-align: center;
+    font-size: 20px;
+    letter-spacing: 24px;
+    color: rgba(255,255,255,.55);
+    pointer-events: none;
+  }
+
+  /* ===== 大按鈕（≥64×64px、圓角 ≥24px） ===== */
   .btn {
     display: inline-block;
     min-height: 72px;
@@ -39,91 +51,199 @@
     font-size: 28px;
     font-weight: bold;
     border: none;
-    border-radius: 18px;
+    border-radius: 26px;
     cursor: pointer;
     color: #fff;
-    background: #FF8C1A; /* 主色：橙 */
-    box-shadow: 0 5px 0 #d96f00;
+    background: #FFB627; /* 主色：陽光橙黃 */
+    box-shadow: 0 5px 0 #d99a12;
     transition: transform .05s;
   }
-  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #d96f00; }
-  .btn.secondary { background: #4A90D9; box-shadow: 0 5px 0 #2f6fb5; }
-  .btn.secondary:active { box-shadow: 0 2px 0 #2f6fb5; }
-  .btn.small { min-height: 56px; font-size: 20px; padding: 12px 24px; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #d99a12; }
+  .btn.secondary { background: #4FA3E3; box-shadow: 0 5px 0 #3582bd; } /* 輔助色：天空藍 */
+  .btn.secondary:active { box-shadow: 0 2px 0 #3582bd; }
+
+  /* ===== 吉祥物動畫（ux-v1.1 §1.2：輕量 CSS 動畫即可） ===== */
+  .mascot {
+    font-size: 88px;
+    line-height: 1;
+    display: inline-block;
+    animation: mascot-bounce 1.6s ease-in-out infinite; /* 跳動打招呼 */
+  }
+  @keyframes mascot-bounce {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-10px) rotate(-3deg); }
+  }
+  /* 遊戲中角落小吉祥物 */
+  .mascot-mini { font-size: 44px; display: inline-block; }
+  .mascot-mini.happy { animation: mascot-bounce .5s ease-in-out 2; }  /* 答對：開心跳動 */
+  .mascot-mini.sad   { animation: mascot-shake .6s ease-in-out 1; }   /* 答錯：溫和搖頭 */
+  @keyframes mascot-shake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-8deg); }
+    75% { transform: rotate(8deg); }
+  }
 
   /* ===== S1 開始頁 ===== */
-  .logo { font-size: 96px; line-height: 1; }
-  .title { font-size: 52px; color: #FF6B00; margin: 12px 0 8px; }
-  .subtitle { font-size: 20px; color: #888; margin-bottom: 28px; }
+  .title { font-size: 52px; color: #FFB627; margin: 12px 0 8px; text-shadow: 1px 1px 0 rgba(74,55,40,.15); }
+  .subtitle { font-size: 20px; color: #4A3728; margin-bottom: 28px; }
+  .mascot-say {
+    font-size: 18px;
+    background: #EAF6FF; /* 淺藍氣泡 */
+    border-radius: 18px;
+    padding: 10px 18px;
+    display: inline-block;
+    margin-bottom: 20px;
+  }
 
-  /* ===== S2 難度選擇頁 ===== */
-  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  /* ===== S2 難度選擇頁（ux-v1.1 §2：僅 2 張等大卡片） ===== */
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .topbar h2 { font-size: 32px; }
-  .back-btn { font-size: 22px; background: none; border: none; color: #4A90D9; cursor: pointer; min-height: 56px; padding: 8px; }
-  .level-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .back-btn { font-size: 22px; background: none; border: none; color: #4FA3E3; cursor: pointer; min-height: 56px; padding: 8px; }
+  .level-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
   .level-card {
-    background: #FFF3D6;
-    border: 3px solid #FFC24B;
-    border-radius: 20px;
+    background: #fff;
+    border: 4px solid #4FA3E3;
+    border-radius: 26px;
     padding: 24px 12px;
     cursor: pointer;
     text-align: center;
+    transition: transform .08s;
   }
-  .level-card .icon { font-size: 48px; }
-  .level-card .name { font-size: 30px; font-weight: bold; margin: 8px 0 4px; }
-  .level-card .desc { font-size: 18px; color: #777; }
-  /* 挑戰卡片跨滿一列 */
-  .level-card.wide { grid-column: 1 / -1; }
+  /* 卡片按下彈跳動畫（S2） */
+  .level-card:active { transform: scale(.93); }
+  .level-card .icon { font-size: 56px; }
+  .level-card .name { font-size: 28px; font-weight: bold; margin: 8px 0 4px; }
+  .level-card .nickname { font-size: 20px; color: #4FA3E3; font-weight: bold; }
+  .level-card .desc { font-size: 18px; color: #4A3728; margin-top: 6px; }
+  .level-card .example { font-size: 17px; color: #999; margin-top: 6px; }
 
   /* ===== S3 遊戲中畫面 ===== */
   #timer-bar-wrap {
-    height: 18px;
-    background: #eee;
-    border-radius: 9px;
+    height: 20px;
+    background: #EAF6FF;
+    border-radius: 10px;
     overflow: hidden;
     margin-bottom: 8px;
+    border: 2px solid #4FA3E3;
   }
   #timer-bar {
     height: 100%;
     width: 100%;
-    background: #4CAF50; /* 綠：時間充裕 */
-    border-radius: 9px;
+    background: #4FA3E3; /* 天空藍：燃料條 */
+    border-radius: 10px;
   }
-  /* 剩最後 3 秒：紅色閃爍（S4） */
-  #timer-bar.warn { background: #E53935; animation: blink .5s infinite alternate; }
+  /* 剩最後 3 秒：紅色閃爍（S4，與 ✗ 紅共用 #F26D6D） */
+  #timer-bar.warn { background: #F26D6D; animation: blink .5s infinite alternate; }
   @keyframes blink { from { opacity: 1; } to { opacity: .35; } }
   #timer-text { font-size: 24px; font-weight: bold; margin-bottom: 8px; }
-  #timer-text.warn { color: #E53935; animation: blink .5s infinite alternate; }
-  #progress { font-size: 22px; color: #666; margin-bottom: 4px; }
-  #score { font-size: 22px; color: #FF8C1A; font-weight: bold; margin-bottom: 16px; }
-  /* 題目：超大字（≥48px） */
+  #timer-text.warn { color: #F26D6D; animation: blink .5s infinite alternate; }
+
+  /* 星星進度條（ux-v1.1 §1.3）：每答一題點亮一顆 ⭐ */
+  #star-progress { font-size: 24px; letter-spacing: 4px; }
+  /* 星星點亮動畫 */
+  #star-progress .lit  { animation: star-pop .35s ease; }
+  @keyframes star-pop { 0% { transform: scale(0); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
+  #progress { font-size: 20px; color: #4A3728; margin-bottom: 4px; }
+  #score { font-size: 22px; color: #d99a12; font-weight: bold; margin-bottom: 12px; }
+
+  /* 題目卡：白底圓角、輕微傾斜，像一張小卡片（玩具感，ux-v1.1 §4） */
+  #question-wrap {
+    position: relative;
+    margin-bottom: 20px;
+    border-radius: 24px;
+    transition: background .2s; /* 題目區背景短暫變色（S5） */
+    padding: 4px;
+  }
+  /* 答對淡綠／答錯淡紅（色弱玩家仍可靠 ✓/✗ 形狀辨識） */
+  #question-wrap.flash-correct { background: rgba(62,196,109,.25); }
+  #question-wrap.flash-wrong   { background: rgba(242,109,109,.25); }
   #question {
     font-size: 64px;
     font-weight: bold;
-    background: #FFF3D6;
-    border-radius: 20px;
+    background: #fff;
+    border-radius: 24px;
     padding: 24px;
-    margin-bottom: 24px;
+    transform: rotate(-1.2deg); /* 輕微傾斜 → 玩具感 */
+    box-shadow: 0 4px 10px rgba(74,55,40,.12);
   }
-  /* 4 選項：2×2 網格，按鈕等大、間距足夠 */
-  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* 鼓勵語氣泡（ux-v1.1 §1.4）：答對隨機短語、答錯溫和提示 */
+  #bubble {
+    min-height: 34px;
+    font-size: 22px;
+    font-weight: bold;
+    color: #4A3728;
+    margin-bottom: 8px;
+    opacity: 0;
+    transition: opacity .15s;
+  }
+  #bubble.show { opacity: 1; }
+
+  /* 4 選項：2×2 網格，≥120×120px、圓角、按壓下沉 */
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 12px; }
   .option {
-    min-height: 88px;
+    position: relative;           /* 供 ✓/✗ 徽章定位（右上角） */
+    min-height: 120px;
+    min-width: 120px;
     font-size: 40px;
     font-weight: bold;
-    border: 3px solid #4A90D9;
-    border-radius: 18px;
+    border: 4px solid #4FA3E3;
+    border-radius: 26px;
     background: #fff;
-    color: #2f6fb5;
+    color: #3582bd;
     cursor: pointer;
+    transition: transform .06s;
   }
-  /* S5 作答回饋：綠閃＝答對、紅閃＝答錯（≤0.5 秒） */
-  .option.correct { background: #4CAF50; color: #fff; border-color: #4CAF50; }
-  .option.wrong { background: #E53935; color: #fff; border-color: #E53935; }
+  .option:active { transform: scale(.95); } /* 按壓下沉彈跳感 */
+
+  /* ===== S5 作答回饋：綠底白 ✓／紅底白 ✗ 徽章 ===== */
+  /* 位置：被點擊選項按鈕右上角；大小約選鈕 50–60%；帶白描邊任何背景都清晰 */
+  .feedback-badge {
+    position: absolute;
+    top: -18px; right: -18px;
+    width: 68px; height: 68px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    font-weight: bold;
+    color: #fff;
+    border: 4px solid #fff;
+    box-shadow: 0 3px 8px rgba(74,55,40,.3);
+    pointer-events: none;
+  }
+  /* 答對：實心綠圓底 ✓，scale 0→1.2→1 彈出 */
+  .feedback-badge.badge-correct {
+    background: #3EC46D; /* 開心綠 */
+    animation: badge-pop .3s ease-out;
+  }
+  /* 答錯：實心紅圓底 ✗，彈出後左右輕搖一次 */
+  .feedback-badge.badge-wrong {
+    background: #F26D6D; /* 溫和紅（非警戒紅） */
+    animation: badge-pop .3s ease-out, badge-shake .3s ease .3s;
+  }
+  @keyframes badge-pop {
+    0%   { transform: scale(0); }
+    70%  { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+  @keyframes badge-shake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-12deg); }
+    75% { transform: rotate(12deg); }
+  }
+  /* 答錯時：正確選項閃一次淡綠光（僅視覺提示，不加分不延時） */
+  .option.hint-correct { animation: hint-flash .8s ease; }
+  @keyframes hint-flash {
+    0%, 100% { background: #fff; }
+    30%, 60% { background: rgba(62,196,109,.45); }
+  }
+
   /* 超時全屏提示 */
   #timeout-overlay {
     position: fixed; inset: 0;
-    background: rgba(0,0,0,.7);
+    background: rgba(74,55,40,.75);
     color: #fff;
     font-size: 64px;
     font-weight: bold;
@@ -134,71 +254,94 @@
   #timeout-overlay.show { display: flex; }
 
   /* ===== S6 結束成績頁 ===== */
-  .result-title { font-size: 44px; color: #FF6B00; margin-bottom: 8px; }
-  .result-msg { font-size: 26px; color: #4A90D9; font-weight: bold; margin-bottom: 20px; }
+  .result-title { font-size: 44px; color: #FFB627; margin-bottom: 8px; }
+  .result-msg { font-size: 26px; color: #4FA3E3; font-weight: bold; margin-bottom: 16px; }
   .stars { font-size: 48px; margin-bottom: 16px; }
   .result-table { font-size: 26px; line-height: 2; margin-bottom: 24px; }
-  .result-table b { color: #FF6B00; }
+  .result-table b { color: #d99a12; }
+  /* 彩帶動畫（ux-v1.1 §1.4：純 CSS） */
+  .confetti { font-size: 32px; letter-spacing: 10px; margin-bottom: 8px; }
+  .confetti.celebrate { animation: confetti-fall 1.2s ease-in-out infinite; display: inline-block; }
+  @keyframes confetti-fall {
+    0%   { transform: translateY(-6px) rotate(-6deg); }
+    50%  { transform: translateY(6px) rotate(6deg); }
+    100% { transform: translateY(-6px) rotate(-6deg); }
+  }
   .btn-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+  /* 過窄畫面（手機直向）：難度卡垂直堆疊（ux-v1.1 §2） */
+  @media (max-width: 380px) {
+    .level-grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
 
-<!-- ===== S1 開始頁 ===== -->
+<!-- ===== S1 開始頁：吉祥物主視覺＋明亮橙黃背景 ===== -->
 <div id="screen-start" class="screen active">
-  <div class="logo">🧮</div>
+  <div class="mascot" id="mascot-start">🐲</div>
   <h1 class="title">心算大挑戰！</h1>
   <p class="subtitle">限時挑戰你的心算力，20 題看你多厲害！</p>
+  <div class="mascot-say">🐲 算算龍：「一起來玩吧！」</div>
+  <br>
   <button class="btn" id="btn-start">開始遊戲 🚀</button>
 </div>
 
-<!-- ===== S2 難度選擇頁 ===== -->
+<!-- ===== S2 難度選擇頁：僅 2 張等大卡片、無乘除（乘除 deferred） ===== -->
 <div id="screen-level" class="screen">
   <div class="topbar">
     <button class="back-btn" id="btn-back-start">← 返回</button>
     <h2>選擇難度</h2>
     <span style="width:80px"></span>
   </div>
+  <div class="mascot-say">🐲 算算龍：「選一個吧！」</div>
   <div class="level-grid">
+    <!-- Level 1：10 以內加減（運算元與結果 ≤10），每題限時 20 秒 -->
     <div class="level-card" data-level="1">
-      <div class="icon">🌱</div>
-      <div class="name">簡單</div>
-      <div class="desc">加法、減法</div>
+      <div class="icon">🐣</div>
+      <div class="name">Level 1</div>
+      <div class="nickname">小小新手</div>
+      <div class="desc">10 以內加減</div>
+      <div class="example">例如：1+2、9-3</div>
     </div>
+    <!-- Level 2：20 以內加減（運算元與結果 ≤20），每題限時 15 秒 -->
     <div class="level-card" data-level="2">
-      <div class="icon">⭐</div>
-      <div class="name">普通</div>
-      <div class="desc">加減＋乘法</div>
-    </div>
-    <div class="level-card wide" data-level="3">
-      <div class="icon">🔥</div>
-      <div class="name">挑戰</div>
-      <div class="desc">加減乘除（含除法）</div>
+      <div class="icon">🚀</div>
+      <div class="name">Level 2</div>
+      <div class="nickname">勇敢挑戰</div>
+      <div class="desc">20 以內加減</div>
+      <div class="example">例如：8+7、15-6</div>
     </div>
   </div>
 </div>
 
-<!-- ===== S3 遊戲中畫面 ===== -->
+<!-- ===== S3 遊戲中畫面：燃料條倒數＋星星進度＋題目卡＋角落吉祥物 ===== -->
 <div id="screen-game" class="screen">
   <div id="timer-bar-wrap"><div id="timer-bar"></div></div>
   <div id="timer-text">⏱ 20 秒</div>
+  <div id="star-progress"></div>
   <div id="progress">第 1 題 / 共 20 題</div>
   <div id="score">分數：0</div>
-  <div id="question">1 + 1 = ?</div>
+  <div id="question-wrap">
+    <div id="question">1 + 1 = ?</div>
+  </div>
+  <div id="bubble"></div>
   <div class="options">
     <button class="option" id="opt-0"></button>
     <button class="option" id="opt-1"></button>
     <button class="option" id="opt-2"></button>
     <button class="option" id="opt-3"></button>
   </div>
+  <div class="mascot-mini" id="mascot-game">🐲</div>
 </div>
 
 <!-- 超時全屏提示（S4） -->
 <div id="timeout-overlay">⏰ 時間到！</div>
 
-<!-- ===== S6 結束成績頁 ===== -->
+<!-- ===== S6 結束成績頁：三級鼓勵語＋彩帶＋吉祥物表情切換 ===== -->
 <div id="screen-result" class="screen">
   <h2 class="result-title">🎉 成績單</h2>
+  <div class="mascot" id="mascot-result">🐲</div>
   <div class="result-msg" id="result-msg"></div>
   <div class="stars" id="result-stars"></div>
   <div class="result-table" id="result-table"></div>
@@ -211,22 +354,28 @@
 <script>
 "use strict";
 /* =========================================================
- * 小學生心算練習遊戲 v1
- * 規格依據：brief.md / ux.md / question-rules.md / gate-analysis.md
- * 局格式（gate-analysis 決定）：固定 20 題，每題獨立限時，
- * 單題超時視為未作答並跳下一題；20 題答完或總時間到即結束。
+ * 小學生心算練習遊戲 v1.1
+ * 規格依據：scope-v1.1.md / ux-v1.1.md / question-rules.md
+ * v1.1 變更（嚴格按 scope-v1.1，不加新功能）：
+ *   1. 難度改為 2 級，僅加減：
+ *      Level 1 = 10 以內加減（運算元與結果 ≤10）、Level 2 = 20 以內加減（運算元與結果 ≤20）
+ *      移除乘除與原 Level 3；限時沿用 L1 20s / L2 15s
+ *   2. 遊戲中回饋：答對綠色 ✓、答錯紅色 ✗（徽章在被點選項右上角）
+ *   3. 趣味化 layout：2 張難度卡、心算龍吉祥物、星星進度條、combo 鼓勵語
+ * 局格式：固定 20 題，每題獨立限時，單題超時視為未作答並跳下一題。
  * ========================================================= */
 
 // ---------- 常數設定 ----------
 const TOTAL_QUESTIONS = 20; // 每局固定 20 題
-// 難度設定表（對應 question-rules.md §1）
+// 難度設定表（scope-v1.1：僅 2 級、僅加減）
 const LEVELS = {
-  1: { name: "簡單", perQTime: 20 },
-  2: { name: "普通", perQTime: 15 },
-  3: { name: "挑戰", perQTime: 12 },
+  1: { name: "小小新手", perQTime: 20, maxNum: 10 }, // 運算元與結果 ≤10
+  2: { name: "勇敢挑戰", perQTime: 15, maxNum: 20 }, // 運算元與結果 ≤20
 };
+// 答對鼓勵語池（ux-v1.1 §1.4：3 句即可）
+const PRAISE = ["好棒！", "太好了！", "厲害！"];
 
-// ---------- 隨機工具（避免可預測序列） ----------
+// ---------- 隨機工具（question-rules §2 規則 6：避免可預測序列） ----------
 // 回傳 [min, max] 的隨機整數（含端點），使用 crypto.getRandomValues
 function randInt(min, max) {
   const range = max - min + 1;
@@ -245,37 +394,26 @@ function shuffle(arr) {
   return arr;
 }
 
-// ---------- 題目生成（question-rules.md §2） ----------
-// 依難度生成一道題目：{ a, op, b, ans, text }
+// ---------- 題目生成（question-rules.md §2，v1.1：僅加減） ----------
+// 依難度生成一道題目：{ a, op, b, ans, text, level }
+// Level 1：運算元與結果皆 ≤10；Level 2：運算元與結果皆 ≤20；結果一律非負
 function makeQuestion(level) {
-  // 各難度可用的運算類型（均勻隨機）
-  const ops = level === 1 ? ["+", "-"] : level === 2 ? ["+", "-", "×"] : ["+", "-", "×", "÷"];
-  const op = pick(ops);
+  const maxNum = LEVELS[level].maxNum;
+  const op = pick(["+", "-"]); // v1.1 僅加減（乘除 deferred）
   let a, b, ans;
 
   if (op === "+") {
-    if (level === 1)      { a = randInt(1, 50);  b = randInt(1, 50); }
-    else if (level === 2) { a = randInt(1, 100); b = randInt(1, 100); }
-    else                  { a = randInt(10, 500); b = randInt(10, 500); }
+    // 加法：b ≥ 1，故 a 最大只可到 maxNum−1；再抽 b 使 a+b ≤ maxNum（保證結果在範圍內）
+    a = randInt(1, maxNum - 1);
+    b = randInt(1, maxNum - a);
     ans = a + b;
-  } else if (op === "-") {
+  } else {
     // 減法：保證 a ≥ b，結果非負（question-rules §2 規則 2）
-    if (level === 1)      { a = randInt(1, 50); }
-    else if (level === 2) { a = randInt(1, 100); }
-    else                  { a = randInt(10, 500); }
-    b = randInt(1, a); // b ≤ a → 無負數
+    a = randInt(1, maxNum);
+    b = randInt(1, a);
     ans = a - b;
-  } else if (op === "×") {
-    if (level === 2)      { a = randInt(2, 9);  b = randInt(2, 9); }   // 1位×1位
-    else                  { a = randInt(11, 99); b = randInt(2, 9); }  // 2位×1位
-    ans = a * b;
-  } else { // ÷ 僅 L3，必須整除
-    b = randInt(2, 12);      // 除數
-    const q = randInt(1, 12); // 商
-    a = b * q;               // 被除數 = 除數 × 商 → 整除無餘數
-    ans = q;
   }
-  return { a, op, b, ans, text: `${a} ${op} ${b} = ?` };
+  return { a, op, b, ans, text: `${a} ${op} ${b} = ?`, level };
 }
 
 // 題目去重 key：減法正規化為「大減小」（question-rules §2 規則 3）
@@ -293,15 +431,9 @@ function makeQuiz(level) {
     const q = makeQuestion(level);
     const key = qKey(q);
     const prev = quiz[quiz.length - 1];
-    // 檢查：同局無重複（重抽最多 20 次，超過允許遞增偏移）；不與前一題組合相同
+    // 同局無重複（重抽最多 20 次）；不與前一題組合相同
     if (seen.has(key) && retries < 20) { retries++; continue; }
-    if (seen.has(key)) {
-      // 偏移分支：÷ 題不做 a += 1（會導致不整除且答案錯誤，v1.0.1 C1）
-      // → 除法題直接重抽整題
-      if (q.op === "÷") { retries++; continue; }
-      q.a += 1; if (q.op === "-") q.b = randInt(1, q.a); q.ans = q.op === "+" ? q.a + q.b : q.op === "-" ? q.a - q.b : q.a * q.b;
-    }
-    const newKey = qKey(q);
+    const newKey = key;
     if (prev && newKey === qKey(prev)) continue; // 連續相同 → 重抽
     if (!seen.has(newKey)) seen.add(newKey);
     quiz.push(q);
@@ -320,42 +452,33 @@ function validDistractor(c, ans, used) {
 function s1(q) { return q.ans + pick([-10, 10]); }
 // S2 ±1 / ±2
 function s2(q) { return q.ans + pick([1, -1, 2, -2]); }
-// S3 ±10（L3 大答案可 ±100）
-function s3(q) { const step = (q.level === 3 && q.ans >= 100) ? pick([10, -10, 100, -100]) : pick([10, -10]); return q.ans + step; }
-// S4 運算混淆
-function s4(q) {
-  switch (q.op) {
-    case "+": return q.a - q.b;                       // 加法題給 a − b
-    case "-": return q.a + q.b;                       // 減法題給 a + b
-    case "×": return pick([q.a + q.b, q.a * (q.b + 1), q.a * (q.b - 1)]); // 乘法混淆
-    case "÷": return pick([q.a - q.b, q.ans + q.b, q.ans - q.b]);         // 除法混淆
-  }
-}
+// S3 ±10（v1.1 答案皆 ≤20，僅 ±10）
+function s3(q) { return q.ans + pick([10, -10]); }
+// S4 運算混淆：加法題給 a − b；減法題給 a + b
+function s4(q) { return q.op === "+" ? q.a - q.b : q.a + q.b; }
 // S5 數字重用：使用題目中出現過的數字
 function s5(q) { return pick([q.a, q.b]); }
 
 // 為一題生成 4 個選項（恰 1 個正確），回傳洗牌後的選項陣列
-function makeOptions(q, level) {
+function makeOptions(q) {
   const used = new Set([q.ans]);
   const distractors = [];
-  // 策略池：過濾掉不適用的（S1 僅加減、S4 依運算），隨機排序（每題干擾項來自不同策略）
-  const strategies = shuffle([s1, s2, s3, s4, s5].filter(s => {
-    if (s === s1 && !(q.op === "+" || q.op === "-")) return false;
-    return true;
-  }));
+  // 策略池隨機排序（每題干擾項來自不同策略）
+  const strategies = shuffle([s1, s2, s3, s4, s5]);
   // 依策略序生成，命中即用
   for (const s of strategies) {
     const c = s(q);
     if (validDistractor(c, q.ans, used)) { distractors.push(c); used.add(c); }
     if (distractors.length === 3) break;
   }
-  // 後備：ans ± {2,3,10} 直到湊滿 3 個
-  const fallback = [2, -2, 3, -3, 10, -10];
-  let fi = 0;
+  // 後備：由 ans±2 起遞增嘗試 ±k，直到湊滿 3 個（保證一定收斂）
+  let k = 2;
   while (distractors.length < 3) {
-    const c = q.ans + fallback[fi % fallback.length];
-    fi++;
-    if (validDistractor(c, q.ans, used)) { distractors.push(c); used.add(c); }
+    for (const c of [q.ans + k, q.ans - k]) {
+      if (distractors.length === 3) break;
+      if (validDistractor(c, q.ans, used)) { distractors.push(c); used.add(c); }
+    }
+    k++;
   }
   return shuffle([q.ans, ...distractors]); // 選項隨機洗牌（§3 約束 5）
 }
@@ -386,11 +509,28 @@ function startGame(level) {
   loadQuestion();
 }
 
+// 渲染星星進度條（ux-v1.1 §1.3）：每答一題點亮一顆 ⭐（答對金黃、答錯灰色）
+function renderStars() {
+  const s = state;
+  const el = document.getElementById("star-progress");
+  let html = "";
+  for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+    if (i < s.current) {
+      // 已完成：答對金黃 ⭐、答錯／逾時灰色 ☆（星星仍在，代表已完成）
+      const star = s.quiz[i].answeredCorrect ? `<span class="lit">⭐</span>` : `<span class="lit">✩</span>`;
+      html += star;
+    } else {
+      html += "☆";
+    }
+  }
+  el.innerHTML = html;
+}
+
 // 載入當前題目並重置單題計時
 function loadQuestion() {
   const s = state;
   const q = s.quiz[s.current];
-  s.options = makeOptions(q, s.level);
+  s.options = makeOptions(q);
   s.qRemainMs = LEVELS[s.level].perQTime * 1000;
   s.qStartTime = performance.now();
   s.lastTick = performance.now();
@@ -400,11 +540,15 @@ function loadQuestion() {
   document.getElementById("progress").textContent = `第 ${s.current + 1} 題 / 共 ${TOTAL_QUESTIONS} 題`;
   document.getElementById("score").textContent = `分數：${s.score}`;
   document.getElementById("question").textContent = q.text;
+  document.getElementById("bubble").classList.remove("show"); // 收起上一題氣泡
+  const wrap = document.getElementById("question-wrap");
+  wrap.classList.remove("flash-correct", "flash-wrong");      // 清除背景閃色
   s.options.forEach((val, i) => {
     const btn = document.getElementById(`opt-${i}`);
     btn.textContent = val;
     btn.className = "option";
   });
+  renderStars();
   updateTimerUI(1);
 
   // 啟動單題倒數
@@ -427,21 +571,35 @@ function tick() {
   }
 }
 
-// 更新倒數條與秒數顯示
+// 更新倒數燃料條與秒數顯示
 function updateTimerUI(ratio) {
   const bar = document.getElementById("timer-bar");
   const text = document.getElementById("timer-text");
-  const perQ = LEVELS[state.level].perQTime;
   const remainSec = Math.max(0, Math.ceil(state.qRemainMs / 1000));
   bar.style.width = (ratio * 100) + "%";
   text.textContent = `⏱ ${remainSec} 秒`;
-  // 紅閃規格統一：最後 3 秒（remainSec ≤ 3，v1.0.1 統一口徑）
+  // 紅閃規格：最後 3 秒
   const warn = remainSec <= 3;
   bar.classList.toggle("warn", warn);
   text.classList.toggle("warn", warn);
 }
 
-// 玩家點選答案
+// 顯示鼓勵語氣泡（答對隨機短語；答錯溫和提示，永不說「錯誤/失敗」）
+function showBubble(text) {
+  const b = document.getElementById("bubble");
+  b.textContent = text;
+  b.classList.add("show");
+}
+
+// 切換角落吉祥物表情動畫（答對跳動／答錯溫和搖頭）
+function mascotReact(isCorrect) {
+  const m = document.getElementById("mascot-game");
+  m.classList.remove("happy", "sad");
+  void m.offsetWidth; // 強制 reflow 以重播動畫
+  m.classList.add(isCorrect ? "happy" : "sad");
+}
+
+// 玩家點選答案：顯示綠 ✓／紅 ✗ 徽章＋背景閃色，≤0.8 秒後進下一題
 function onAnswer(idx) {
   const s = state;
   if (s.locked) return;
@@ -453,10 +611,18 @@ function onAnswer(idx) {
   const q = s.quiz[s.current];
   const isCorrect = chosen === q.ans;
   s.answeredCount++;
+  q.answeredCorrect = isCorrect; // 供星星進度條著色
 
-  // 即時回饋：正確綠閃、錯誤紅閃（同時標出正確答案），≤0.5 秒
+  const clickedBtn = document.getElementById(`opt-${idx}`);
+  const wrap = document.getElementById("question-wrap");
+
   if (isCorrect) {
-    document.getElementById(`opt-${idx}`).classList.add("correct");
+    // 答對：被點按鈕右上角彈出綠底白 ✓（scale 彈出動畫）＋題目區淡綠
+    const badge = document.createElement("div");
+    badge.className = "feedback-badge badge-correct";
+    badge.textContent = "✓";
+    clickedBtn.appendChild(badge);
+    wrap.classList.add("flash-correct");
     s.correctCount++;
     s.streak++;
     s.bestStreak = Math.max(s.bestStreak, s.streak);
@@ -466,15 +632,23 @@ function onAnswer(idx) {
     if (s.streak > 0 && s.streak % 5 === 0) gained += 20;
     s.score += gained;
     if (s.fastest === null || elapsed < s.fastest) s.fastest = elapsed;
+    // combo 鼓勵語：答對隨機氣泡（ux-v1.1 §1.4 三句池）
+    showBubble(pick(PRAISE));
   } else {
-    document.getElementById(`opt-${idx}`).classList.add("wrong");
-    // 標示正確選項（不靠顏色單獨辨識，按鈕文字不變但位置可見）
+    // 答錯：同位置紅底白 ✗（搖晃動畫）＋題目區淡紅＋正確選項閃一次淡綠光
+    const badge = document.createElement("div");
+    badge.className = "feedback-badge badge-wrong";
+    badge.textContent = "✗";
+    clickedBtn.appendChild(badge);
+    wrap.classList.add("flash-wrong");
     const ci = s.options.indexOf(q.ans);
-    document.getElementById(`opt-${ci}`).classList.add("correct");
+    document.getElementById(`opt-${ci}`).classList.add("hint-correct"); // 僅視覺提示，不加分
     s.streak = 0; // 答錯不扣分，僅中斷連對
+    showBubble("再想想～"); // 溫和正向語氣
   }
+  mascotReact(isCorrect);
 
-  setTimeout(nextQuestion, 500); // 回饋顯示 0.5 秒後進下一題
+  setTimeout(nextQuestion, 700); // 回饋顯示 ≤0.8 秒後進下一題（ux-v1.1 §3.3）
 }
 
 // 單題逾時處理
@@ -484,7 +658,7 @@ function timeUpQuestion() {
   s.locked = true;
   clearInterval(s.timerId);
   s.streak = 0; // 逾時中斷連對（不得分不扣分）
-  // 全屏「⏰ 時間到！」提示約 1 秒（ux.md §2.4）
+  // 全屏「⏰ 時間到！」提示約 1 秒
   const overlay = document.getElementById("timeout-overlay");
   overlay.classList.add("show");
   setTimeout(() => {
@@ -504,17 +678,18 @@ function nextQuestion() {
   }
 }
 
-// 結束遊戲，顯示成績（S6）
+// 結束遊戲，顯示成績（S6：三級鼓勵語＋彩帶＋吉祥物表情切換）
 function endGame() {
   const s = state;
   clearInterval(s.timerId);
   const rate = Math.round((s.correctCount / TOTAL_QUESTIONS) * 100);
   const unanswered = TOTAL_QUESTIONS - s.answeredCount;
-  // 依答對率分級鼓勵語與星級
-  let msg, stars;
-  if (rate >= 90)      { msg = "太厲害了！"; stars = "⭐⭐⭐"; }
-  else if (rate >= 70) { msg = "做得好！";   stars = "⭐⭐"; }
-  else                 { msg = "繼續加油！"; stars = "⭐"; }
+  // 依答對率分級鼓勵語與星級；≥90% 慶祝、其他打氣
+  let msg, stars, mascotFace;
+  if (rate >= 90)      { msg = "太厲害了！"; stars = "⭐⭐⭐"; mascotFace = "🎉"; }
+  else if (rate >= 70) { msg = "做得好！";   stars = "⭐⭐";   mascotFace = "🐲"; }
+  else                 { msg = "繼續加油！"; stars = "⭐";   mascotFace = "💪"; }
+  document.getElementById("mascot-result").textContent = mascotFace;
   document.getElementById("result-msg").textContent = msg;
   document.getElementById("result-stars").textContent = stars;
   document.getElementById("result-table").innerHTML =
@@ -525,6 +700,9 @@ function endGame() {
     `最長連對：<b>${s.bestStreak}</b> 題<br>` +
     `總分：<b>${s.score}</b>`;
   showScreen("screen-result");
+  // 高分時觸發彩帶擺動動畫（重新插入以重播）
+  const title = document.querySelector(".result-title");
+  title.innerHTML = `<span class="confetti celebrate">🎊🎈🎉</span> 成績單`;
 }
 
 // ---------- 畫面切換 ----------
@@ -536,7 +714,7 @@ function showScreen(id) {
 // ---------- 事件綁定 ----------
 // S1：開始遊戲 → 難度選擇
 document.getElementById("btn-start").addEventListener("click", () => showScreen("screen-level"));
-// S2：返回開始頁；點難度卡片直接開始
+// S2：返回開始頁；點難度卡片直接開始（無二次確認）
 document.getElementById("btn-back-start").addEventListener("click", () => showScreen("screen-start"));
 document.querySelectorAll(".level-card").forEach(card => {
   card.addEventListener("click", () => startGame(Number(card.dataset.level)));
