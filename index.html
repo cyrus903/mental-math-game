@@ -468,6 +468,14 @@
       <div class="desc">20 以內加減</div>
       <div class="example">例如：8+7、15-6</div>
     </div>
+    <!-- Level 3：運算元 10–20 加減（v1.3），每題限時 15 秒 -->
+    <div class="level-card" data-level="3">
+      <div class="icon">🐯</div>
+      <div class="name">Level 3</div>
+      <div class="nickname">高手挑戰</div>
+      <div class="desc">10–20 加減</div>
+      <div class="example">例如：12+13、18-12</div>
+    </div>
   </div>
 </div>
 
@@ -533,6 +541,7 @@
   <div class="tab-row">
     <button class="tab selected" data-tab="1">🐣 Level 1</button>
     <button class="tab" data-tab="2">🚀 Level 2</button>
+    <button class="tab" data-tab="3">🐯 Level 3</button>
   </div>
   <div id="score-list"></div>
   <div id="score-empty" style="display:none">🐥：「仲無紀錄，快啲嚟創第一個！」</div>
@@ -578,6 +587,7 @@ const TOTAL_QUESTIONS = 20; // 每局固定 20 題
 const LEVELS = {
   1: { name: "小小新手", perQTime: 20, maxNum: 10 }, // 運算元與結果 ≤10
   2: { name: "勇敢挑戰", perQTime: 15, maxNum: 20 }, // 運算元與結果 ≤20
+  3: { name: "高手挑戰", perQTime: 15, minNum: 10, maxNum: 20 }, // v1.3：運算元 10–20，唔涉及 10 以內細數
 };
 // 答對鼓勵語池（ux-v1.1 §1.4：3 句即可）
 const PRAISE = ["好棒！", "太好了！", "厲害！"];
@@ -608,6 +618,22 @@ function makeQuestion(level) {
   const maxNum = LEVELS[level].maxNum;
   const op = pick(["+", "-"]); // v1.1 僅加減（乘除 deferred）
   let a, b, ans;
+
+  if (LEVELS[level].minNum) {
+    // v1.3 Level 3：兩個運算元均喺 minNum–maxNum 之間（唔涉及細數）
+    const mn = LEVELS[level].minNum;
+    if (op === "+") {
+      a = randInt(mn, maxNum);
+      b = randInt(mn, maxNum);
+      ans = a + b;
+    } else {
+      // 減法：兩數均 10–20，大減細保證結果非負
+      a = randInt(mn + 1, maxNum);
+      b = randInt(mn, a - 1);
+      ans = a - b;
+    }
+    return { a, op, b, ans, text: `${a} ${op} ${b} = ?`, level };
+  }
 
   if (op === "+") {
     // 加法：b ≥ 1，故 a 最大只可到 maxNum−1；再抽 b 使 a+b ≤ maxNum（保證結果在範圍內）
@@ -954,11 +980,12 @@ function loadScoreboard() {
     data = null;
   }
   if (!data || data.version !== 1 || typeof data.levels !== "object" || !data.levels) {
-    data = { version: 1, levels: { "1": [], "2": [] } };
+    data = { version: 1, levels: { "1": [], "2": [], "3": [] } };
     try { localStorage.setItem(SB_KEY, JSON.stringify(data)); } catch (e) { /* 唯讀環境下照常用空榜 */ }
   }
   if (!Array.isArray(data.levels["1"])) data.levels["1"] = [];
   if (!Array.isArray(data.levels["2"])) data.levels["2"] = [];
+  if (!Array.isArray(data.levels["3"])) data.levels["3"] = []; // v1.3
   return data;
 }
 
