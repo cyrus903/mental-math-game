@@ -352,7 +352,7 @@
   .score-row .n { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 20px; } /* v1.2.1b：名字永遠橫向顯示，極端長先截斷 */
   .score-row .s { width: 70px; text-align: right; color: #d99a12; font-weight: bold; flex-shrink: 0; }
   .score-row .st { width: 84px; text-align: center; flex-shrink: 0; font-size: 18px; }
-  .score-row .d { width: 52px; text-align: right; color: #999; font-size: 18px; flex-shrink: 0; }
+  .score-row .d { white-space: nowrap; text-align: right; color: #999; font-size: 15px; flex-shrink: 0; } /* v1.2.1c：日期時間強制單行 */
   /* 本局新紀錄：橙黃底＋輕微閃爍 2 秒 */
   .score-row.new-record {
     background: rgba(255,182,39,.35);
