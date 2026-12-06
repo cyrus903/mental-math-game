@@ -473,8 +473,8 @@
       <div class="icon">🐯</div>
       <div class="name">Level 3</div>
       <div class="nickname">高手挑戰</div>
-      <div class="desc">10–20 加減</div>
-      <div class="example">例如：12+5、18-6</div>
+      <div class="desc">20 以內加減進退位</div>
+      <div class="example">例如：8+5、13-6</div>
     </div>
   </div>
 </div>
@@ -587,7 +587,7 @@ const TOTAL_QUESTIONS = 20; // 每局固定 20 題
 const LEVELS = {
   1: { name: "小小新手", perQTime: 20, maxNum: 10 }, // 運算元與結果 ≤10
   2: { name: "勇敢挑戰", perQTime: 15, maxNum: 20 }, // 運算元與結果 ≤20
-  3: { name: "高手挑戰", perQTime: 15, minNum: 10, maxNum: 20 }, // v1.3：運算元 10–20，唔涉及 10 以內細數
+  3: { name: "高手挑戰", perQTime: 15, minNum: 10, maxNum: 20 }, // v1.3.2：20 以內進退位加減
 };
 // 答對鼓勵語池（ux-v1.1 §1.4：3 句即可）
 const PRAISE = ["好棒！", "太好了！", "厲害！"];
@@ -620,16 +620,25 @@ function makeQuestion(level) {
   let a, b, ans;
 
   if (LEVELS[level].minNum) {
-    // v1.3.1 Level 3（C 修正）：題目兩個數字與答案全部必須 0–20 以內，且至少一個運算元 ≥10（避開 L2 嘅細數題）
+    // v1.3.2 Level 3（C 修正）：20 以內進退位加減——題目與答案 0–20 以內，必須涉及進位或退位
     const mn = LEVELS[level].minNum;
     if (op === "+") {
-      a = randInt(mn, maxNum - 1);
-      b = randInt(1, maxNum - a);
+      // 進位加法：a+b ≤20，且個位數相加 ≥10（例如 8+5、11+9）
+      let tries = 0;
+      do {
+        a = randInt(2, maxNum - 1);
+        b = randInt(1, maxNum - a);
+        if (++tries > 50) break;
+      } while ((a % 10) + (b % 10) < 10);
       ans = a + b;
     } else {
-      // 減法：被減數 11–20（確保 ≥10），減數 1–(a-1)，結果非負且 ≤20
-      a = randInt(mn + 1, maxNum);
-      b = randInt(1, a - 1);
+      // 退位減法：被減數 11–20，個位不夠減（a 個位 < b），例如 13-6、20-7
+      let tries = 0;
+      do {
+        a = randInt(mn + 1, maxNum);
+        b = randInt(2, 9);
+        if (++tries > 50) break;
+      } while (a % 10 >= b);
       ans = a - b;
     }
     return { a, op, b, ans, text: `${a} ${op} ${b} = ?`, level };
