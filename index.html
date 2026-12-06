@@ -339,15 +339,17 @@
   }
   .score-row {
     display: flex;
+    flex-wrap: wrap; /* 名字太長時 s/st/d 自動跌落第二行，名保持完整 */
     align-items: center;
     gap: 8px;
+    row-gap: 0;
     font-size: 22px;
     line-height: 2.2;
     border-radius: 14px;
     padding: 0 10px;
   }
   .score-row .r { width: 44px; text-align: center; flex-shrink: 0; }
-  .score-row .n { flex: 1; word-break: break-word; line-height: 1.4; } /* v1.2.1：允許換行，完整顯示名字 */
+  .score-row .n { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 20px; } /* v1.2.1b：名字永遠橫向顯示，極端長先截斷 */
   .score-row .s { width: 70px; text-align: right; color: #d99a12; font-weight: bold; flex-shrink: 0; }
   .score-row .st { width: 84px; text-align: center; flex-shrink: 0; font-size: 18px; }
   .score-row .d { width: 52px; text-align: right; color: #999; font-size: 18px; flex-shrink: 0; }
