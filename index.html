@@ -269,6 +269,140 @@
   }
   .btn-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
 
+  /* ===== v1.2 排行榜 ===== */
+  /* S1 排行榜入口：≥64×64px、次於「開始遊戲」的視覺層級（約 70–80% 寬） */
+  .btn.scoreboard-entry {
+    min-height: 64px;
+    font-size: 22px;
+    padding: 12px 24px;
+    min-width: 200px;
+    margin-top: 20px;
+  }
+  /* S6 記錄我的分數區塊 */
+  #record-area {
+    background: #fff;
+    border: 3px solid #FFB627;
+    border-radius: 24px;
+    padding: 16px 16px 20px;
+    margin: 8px 0 20px;
+  }
+  #record-area .record-title { font-size: 22px; font-weight: bold; margin-bottom: 12px; }
+  #name-input {
+    width: 100%;
+    max-width: 280px;
+    font-size: 26px;
+    padding: 12px 16px;
+    border: 4px solid #4FA3E3;
+    border-radius: 20px;
+    text-align: center;
+    color: #4A3728;
+    outline: none;
+  }
+  #name-input:focus { border-color: #FFB627; }
+  /* 兒童友善提示（溫和紅、無「錯誤/失敗」字樣） */
+  #name-error { min-height: 26px; font-size: 18px; color: #F26D6D; font-weight: bold; margin: 8px 0 4px; }
+  /* 輸入框搖晃動畫（驗證不通過） */
+  #name-input.shake { animation: input-shake .45s ease; }
+  @keyframes input-shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-10px); }
+    40% { transform: translateX(10px); }
+    60% { transform: translateX(-8px); }
+    80% { transform: translateX(8px); }
+  }
+  .btn.small { min-height: 56px; min-width: 120px; font-size: 22px; padding: 10px 22px; border-radius: 22px; }
+  /* S6 記錄回饋區（入榜／未入榜／跳過） */
+  #record-feedback { margin-bottom: 20px; }
+  #record-feedback .rank-title { font-size: 30px; color: #FFB627; font-weight: bold; margin: 8px 0; }
+  #record-feedback .rank-msg { font-size: 22px; color: #4A3728; margin-bottom: 10px; }
+
+  /* ===== S9 排行榜畫面 ===== */
+  .tab-row { display: flex; gap: 12px; justify-content: center; margin: 12px 0 16px; }
+  .tab {
+    min-height: 60px;
+    min-width: 140px;
+    font-size: 22px;
+    font-weight: bold;
+    border: 4px solid #4FA3E3;
+    border-radius: 24px;
+    background: #fff;
+    color: #3582bd;
+    cursor: pointer;
+  }
+  .tab.selected { background: #4FA3E3; color: #fff; box-shadow: 0 4px 0 #3582bd; }
+  #score-list {
+    background: #fff;
+    border-radius: 24px;
+    padding: 8px 12px;
+    text-align: left;
+    margin-bottom: 16px;
+  }
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 22px;
+    line-height: 2.2;
+    border-radius: 14px;
+    padding: 0 10px;
+  }
+  .score-row .r { width: 44px; text-align: center; flex-shrink: 0; }
+  .score-row .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .score-row .s { width: 70px; text-align: right; color: #d99a12; font-weight: bold; flex-shrink: 0; }
+  .score-row .st { width: 84px; text-align: center; flex-shrink: 0; font-size: 18px; }
+  .score-row .d { width: 52px; text-align: right; color: #999; font-size: 18px; flex-shrink: 0; }
+  /* 本局新紀錄：橙黃底＋輕微閃爍 2 秒 */
+  .score-row.new-record {
+    background: rgba(255,182,39,.35);
+    animation: new-record-blink 1s ease 2;
+  }
+  @keyframes new-record-blink {
+    0%, 100% { background: rgba(255,182,39,.35); }
+    50% { background: rgba(255,182,39,.6); }
+  }
+  #score-empty { font-size: 22px; margin-bottom: 16px; }
+  /* 清空紀錄：細字灰色按鈕 */
+  .btn-link {
+    background: none;
+    border: none;
+    color: #999;
+    font-size: 18px;
+    cursor: pointer;
+    min-height: 48px;
+    padding: 8px 16px;
+    text-decoration: underline;
+  }
+  /* 家長式確認 modal（頁內，非 confirm()） */
+  #clear-modal {
+    position: fixed; inset: 0;
+    background: rgba(74,55,40,.6);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 20;
+    padding: 16px;
+  }
+  #clear-modal.show { display: flex; }
+  #clear-modal .modal-box {
+    background: #FFF7E0;
+    border-radius: 26px;
+    padding: 28px 24px;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(74,55,40,.3);
+  }
+  #clear-modal .modal-msg { font-size: 22px; line-height: 1.6; margin-bottom: 20px; }
+  #clear-modal .modal-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  /* 「係，清咗佢」：溫和紅但非實心大按鈕（描邊，避免誤觸誤導） */
+  .btn.danger-outline {
+    background: #fff;
+    color: #F26D6D;
+    border: 4px solid #F26D6D;
+    box-shadow: 0 4px 0 rgba(242,109,109,.4);
+    min-height: 60px;
+    font-size: 20px;
+  }
+
   /* 過窄畫面（手機直向）：難度卡垂直堆疊（ux-v1.1 §2） */
   @media (max-width: 380px) {
     .level-grid { grid-template-columns: 1fr; }
@@ -298,12 +432,14 @@
 
 <!-- ===== S1 開始頁：吉祥物主視覺＋明亮橙黃背景 ===== -->
 <div id="screen-start" class="screen active">
-  <div class="mascot" id="mascot-start">🐱</div>
+  <div class="mascot" id="mascot-start">🐥</div>
   <h1 class="title">心算大挑戰！</h1>
   <p class="subtitle">限時挑戰你的心算力，20 題看你多厲害！</p>
-  <div class="mascot-say">🐱 算數貓：「一起來玩吧！」</div>
+  <div class="mascot-say">🐥 計數雞：「一起來玩吧！」</div>
   <br>
   <button class="btn" id="btn-start">開始遊戲 🚀</button>
+  <br>
+  <button class="btn secondary scoreboard-entry" id="btn-scoreboard">🏆 排行榜</button>
 </div>
 
 <!-- ===== S2 難度選擇頁：僅 2 張等大卡片、無乘除（乘除 deferred） ===== -->
@@ -313,7 +449,7 @@
     <h2>選擇難度</h2>
     <span style="width:80px"></span>
   </div>
-  <div class="mascot-say">🐱 算數貓：「選一個吧！」</div>
+  <div class="mascot-say">🐥 計數雞：「選一個吧！」</div>
   <div class="level-grid">
     <!-- Level 1：10 以內加減（運算元與結果 ≤10），每題限時 20 秒 -->
     <div class="level-card" data-level="1">
@@ -351,7 +487,7 @@
     <button class="option" id="opt-2"></button>
     <button class="option" id="opt-3"></button>
   </div>
-  <div class="mascot-mini" id="mascot-game">🐱</div>
+  <div class="mascot-mini" id="mascot-game">🐥</div>
 </div>
 
 <!-- 超時全屏提示（S4） -->
@@ -360,28 +496,79 @@
 <!-- ===== S6 結束成績頁：三級鼓勵語＋彩帶＋吉祥物表情切換 ===== -->
 <div id="screen-result" class="screen">
   <h2 class="result-title">🎉 成績單</h2>
-  <div class="mascot" id="mascot-result">🐱</div>
+  <div class="mascot" id="mascot-result">🐥</div>
   <div class="result-msg" id="result-msg"></div>
   <div class="stars" id="result-stars"></div>
   <div class="result-table" id="result-table"></div>
+  <!-- v1.2：記錄我的分數區塊（跳過不記名） -->
+  <div id="record-area">
+    <div class="record-title">🐥 寫個名，上排行榜！</div>
+    <input type="text" id="name-input" maxlength="10" placeholder="寫你嘅名" autocomplete="off">
+    <div id="name-error"></div>
+    <div class="btn-row">
+      <button class="btn small" id="btn-record">記錄！</button>
+      <button class="btn small secondary" id="btn-skip">跳過</button>
+    </div>
+  </div>
+  <!-- v1.2：記錄後回饋（入榜／未入榜／跳過） -->
+  <div id="record-feedback" style="display:none">
+    <div class="confetti" id="rank-confetti"></div>
+    <div class="rank-title" id="rank-title"></div>
+    <div class="rank-msg" id="rank-msg"></div>
+  </div>
   <div class="btn-row">
-    <button class="btn" id="btn-again">再玩一次 🔁</button>
-    <button class="btn secondary" id="btn-home">回主頁 🏠</button>
+    <button class="btn" id="btn-again" style="display:none">再玩一次 🔁</button>
+    <button class="btn secondary" id="btn-home" style="display:none">回主頁 🏠</button>
+    <button class="btn" id="btn-view-board" style="display:none">睇排行榜 →</button>
+  </div>
+</div>
+
+<!-- ===== S9 排行榜（v1.2 新增） ===== -->
+<div id="screen-scoreboard" class="screen">
+  <div class="topbar">
+    <button class="back-btn" id="btn-back-from-scoreboard">← 返回</button>
+    <h2>🏆 排行榜</h2>
+    <span style="width:80px"></span>
+  </div>
+  <div class="tab-row">
+    <button class="tab selected" data-tab="1">🐣 Level 1</button>
+    <button class="tab" data-tab="2">🚀 Level 2</button>
+  </div>
+  <div id="score-list"></div>
+  <div id="score-empty" style="display:none">🐥：「仲無紀錄，快啲嚟創第一個！」</div>
+  <button class="btn" id="btn-empty-start" style="display:none">開始遊戲 🚀</button>
+  <div class="mascot-say" id="board-mascot">🐥 計數雞：「你最叻！」</div>
+  <br>
+  <button class="btn-link" id="btn-clear">清空紀錄</button>
+</div>
+
+<!-- v1.2：清空紀錄家長式確認 modal（預設取消） -->
+<div id="clear-modal">
+  <div class="modal-box">
+    <div class="modal-msg">🐥 家長請留意：<br>會清除晒所有排行榜紀錄，<br>清咗就返唔到轉頭㗎！</div>
+    <div class="modal-btns">
+      <button class="btn small secondary" id="btn-clear-cancel">好唔清</button>
+      <button class="btn danger-outline small" id="btn-clear-confirm">係，清咗佢</button>
+    </div>
   </div>
 </div>
 
 <script>
 "use strict";
 /* =========================================================
- * 小學生心算練習遊戲 v1.1.1
- * 規格依據：scope-v1.1.md / ux-v1.1.md / question-rules.md
- * v1.1.1 變更：1) 吉祥物改名「算數貓」→「算數貓」（🐱 → 🐱）；2) 手機直向遊戲中畫面不需 scroll（media query 收緊 spacing／字體／選項高度）
+ * 小學生心算練習遊戲 v1.2
+ * 規格依據：scope-v1.1.md / ux-v1.1.md / question-rules.md / ux-v1.2-scoreboard.md / scoreboard-v1.2.md
+ * v1.2 變更：本地排行榜（Scoreboard）——S6 記名（3–10 字元驗證＋預填 mmc_last_name＋跳過）、
+ *   上榜回饋（名次＋彩帶／正向訊息池）、S9 排行榜（🐣/🚀 分頁＋Top 10＋新紀錄高亮＋家長式清空確認）、
+ *   S1「🏆 排行榜」入口；localStorage：mmc_scoreboard_v1（寫入時裁剪 Top 10、同分先到先得）＋ mmc_last_name；
+ *   名字儲存前 sanitize（trim／壓空白／去控制字元）、顯示前 HTML escape；純本地儲存，不上傳任何資料。
+ * v1.1.1 變更：1) 吉祥物改名「計數雞」→「計數雞」（🐥 → 🐥）；2) 手機直向遊戲中畫面不需 scroll（media query 收緊 spacing／字體／選項高度）
  * v1.1 變更（嚴格按 scope-v1.1，不加新功能）：
  *   1. 難度改為 2 級，僅加減：
  *      Level 1 = 10 以內加減（運算元與結果 ≤10）、Level 2 = 20 以內加減（運算元與結果 ≤20）
  *      移除乘除與原 Level 3；限時沿用 L1 20s / L2 15s
  *   2. 遊戲中回饋：答對綠色 ✓、答錯紅色 ✗（徽章在被點選項右上角）
- *   3. 趣味化 layout：2 張難度卡、算數貓吉祥物、星星進度條、combo 鼓勵語
+ *   3. 趣味化 layout：2 張難度卡、計數雞吉祥物、星星進度條、combo 鼓勵語
  * 局格式：固定 20 題，每題獨立限時，單題超時視為未作答並跳下一題。
  * ========================================================= */
 
@@ -707,7 +894,7 @@ function endGame() {
   // 依答對率分級鼓勵語與星級；≥90% 慶祝、其他打氣
   let msg, stars, mascotFace;
   if (rate >= 90)      { msg = "太厲害了！"; stars = "⭐⭐⭐"; mascotFace = "🎉"; }
-  else if (rate >= 70) { msg = "做得好！";   stars = "⭐⭐";   mascotFace = "🐱"; }
+  else if (rate >= 70) { msg = "做得好！";   stars = "⭐⭐";   mascotFace = "🐥"; }
   else                 { msg = "繼續加油！"; stars = "⭐";   mascotFace = "💪"; }
   document.getElementById("mascot-result").textContent = mascotFace;
   document.getElementById("result-msg").textContent = msg;
@@ -723,6 +910,235 @@ function endGame() {
   // 高分時觸發彩帶擺動動畫（重新插入以重播）
   const title = document.querySelector(".result-title");
   title.innerHTML = `<span class="confetti celebrate">🎊🎈🎉</span> 成績單`;
+  // v1.2：重置記錄區塊狀態（成績下方「記錄我的分數」），預填上次名字
+  resetRecordUI();
+}
+
+/* =========================================================
+ * v1.2 本地排行榜（Scoreboard）
+ * 規格依據：ux-v1.2-scoreboard.md / scoreboard-v1.2.md
+ * localStorage：mmc_scoreboard_v1（單一 JSON、寫入時裁剪 Top 10、同分先到先得）
+ *              mmc_last_name（上次使用名字）
+ * 儲存欄位僅：名字 / 級別 / 分數 / 答對率 / 完成日期時間（不上傳任何東西）
+ * ========================================================= */
+
+const SB_KEY = "mmc_scoreboard_v1";
+const NAME_KEY = "mmc_last_name";
+// 未入榜正向訊息池（ux-v1.2 §2.2：2 句輪替）
+const NOT_RANKED_MSGS = ["練多幾次就入榜㗎！", "好接近呀，再試一次！"];
+// 本局狀態：供新紀錄高亮＋預選級別
+let lastPlay = { level: null, recordId: null };
+
+// HTML escape（防 self-XSS；名字顯示前必做）
+function escapeHTML(str) {
+  return String(str).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
+}
+
+// 儲存前 sanitize：去控制字元、壓連續空白、trim 首尾
+function sanitizeName(raw) {
+  return String(raw)
+    .replace(/[\u0000-\u001F\u007F]/g, "") // 移除控制字元
+    .replace(/\s+/g, " ")                    // 連續空白壓成一個空格
+    .trim();
+}
+
+// 讀取排行榜（try/catch：壞資料直接視為空榜並重寫）
+function loadScoreboard() {
+  let data = null;
+  try {
+    data = JSON.parse(localStorage.getItem(SB_KEY));
+  } catch (e) {
+    data = null;
+  }
+  if (!data || data.version !== 1 || typeof data.levels !== "object" || !data.levels) {
+    data = { version: 1, levels: { "1": [], "2": [] } };
+    try { localStorage.setItem(SB_KEY, JSON.stringify(data)); } catch (e) { /* 唯讀環境下照常用空榜 */ }
+  }
+  if (!Array.isArray(data.levels["1"])) data.levels["1"] = [];
+  if (!Array.isArray(data.levels["2"])) data.levels["2"] = [];
+  return data;
+}
+
+// 寫入排行榜
+function saveScoreboard(data) {
+  try { localStorage.setItem(SB_KEY, JSON.stringify(data)); } catch (e) { /* 忽略寫入失敗 */ }
+}
+
+// 新增一筆紀錄：即場裁剪 Top 10（score 降序、同分 ts 升序先到先得）
+// 回傳實際名次（1 起），未入榜回傳 null
+function addScore(level, name, score, accuracy) {
+  const data = loadScoreboard();
+  const list = data.levels[String(level)] || [];
+  const entry = { id: `${Date.now()}-${randInt(0, 999999)}`, name, score, accuracy, ts: Date.now() };
+  list.push(entry);
+  list.sort((a, b) => (b.score - a.score) || (a.ts - b.ts));
+  data.levels[String(level)] = list.slice(0, 10); // 寫入時即裁剪，讀取時不用再排序
+  saveScoreboard(data);
+  const idx = data.levels[String(level)].indexOf(entry);
+  return idx === -1 ? null : idx + 1;
+}
+
+// 讀取 / 儲存上次使用名字
+function loadLastName() {
+  try { return localStorage.getItem(NAME_KEY) || ""; } catch (e) { return ""; }
+}
+function saveLastName(name) {
+  try { localStorage.setItem(NAME_KEY, name); } catch (e) { /* 忽略 */ }
+}
+
+// 星級換算（沿用 v1.1 規則：≥90% ⭐⭐⭐、≥70% ⭐⭐、其他 ⭐）
+function starsFor(accuracy) {
+  return accuracy >= 0.9 ? "⭐⭐⭐" : accuracy >= 0.7 ? "⭐⭐" : "⭐";
+}
+
+// 日期＋時間顯示（v1.2.1 依 PO 要求記錄年月日時間）：今天 →「今天 HH:MM」、昨天 →「昨天 HH:MM」、其他 →「YYYY/M/D HH:MM」（本地時區）
+function dateLabel(ts) {
+  const d = new Date(ts), now = new Date();
+  const dayMs = 24 * 60 * 60 * 1000;
+  const startOf = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((startOf(now) - startOf(d)) / dayMs);
+  const hm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  if (diff === 0) return `今天 ${hm}`;
+  if (diff === 1) return `昨天 ${hm}`;
+  return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${hm}`;
+}
+
+// 重置 S6 記錄區塊（每局結束時呼叫）：顯示輸入區、隱藏回饋；導航按鈕保持可見（code-review M2：用家可以唔記錄直接離開）
+function resetRecordUI() {
+  document.getElementById("record-area").style.display = "block";
+  document.getElementById("record-feedback").style.display = "none";
+  document.getElementById("name-error").textContent = "";
+  const input = document.getElementById("name-input");
+  input.value = loadLastName(); // 預填上次名字（無紀錄則空）
+  document.getElementById("btn-view-board").style.display = "none";
+  document.getElementById("btn-again").style.display = "";
+  document.getElementById("btn-home").style.display = "";
+}
+
+// 顯示記錄回饋（入榜：名次＋彩帶＋吉祥物；未入榜／跳過：正向訊息）
+function showRecordFeedback(mode, rank) {
+  document.getElementById("record-area").style.display = "none";
+  const fb = document.getElementById("record-feedback");
+  fb.style.display = "block";
+  const confetti = document.getElementById("rank-confetti");
+  const title = document.getElementById("rank-title");
+  const msg = document.getElementById("rank-msg");
+  if (mode === "ranked") {
+    confetti.innerHTML = `<span class="confetti celebrate">🎊🎈🎉</span>`;
+    title.textContent = `🏆 入咗排行榜！第 ${rank} 名！`;
+    msg.textContent = "🐥 計數雞跳舞慶祝！";
+  } else if (mode === "unranked") {
+    confetti.textContent = "";
+    title.textContent = "分數記低咗！";
+    msg.textContent = `🐥 計數雞：「${pick(NOT_RANKED_MSGS)}」`;
+  } else { // skip
+    confetti.textContent = "";
+    title.textContent = "分數記低咗！";
+    msg.textContent = "🐥 計數雞：「下次記名挑戰入榜！」";
+  }
+  // 導航按鈕：入榜時主按鈕為「睇排行榜 →」
+  document.getElementById("btn-view-board").style.display = mode === "ranked" ? "inline-block" : "none";
+  document.getElementById("btn-again").style.display = "inline-block";
+  document.getElementById("btn-home").style.display = "inline-block";
+}
+
+// 「記錄！」：驗證 3–10 字元（trim 後）→ 儲存 → 即場判定入榜
+function onRecord() {
+  const input = document.getElementById("name-input");
+  const err = document.getElementById("name-error");
+  const raw = sanitizeName(input.value);
+  let msg = "";
+  if (raw.length < 3)      msg = raw.length === 0 ? "寫啲字好嘛？ 🐥" : "名要 3 個字以上呀～ 🐥";
+  else if (raw.length > 10) msg = "最多 10 個字喎！ 🐥";
+  if (msg) {
+    err.textContent = msg;
+    input.classList.remove("shake");
+    void input.offsetWidth; // 強制 reflow 以重播搖晃動畫
+    input.classList.add("shake");
+    input.focus(); // 保留輸入、游標聚焦
+    return;
+  }
+  err.textContent = "";
+  saveLastName(raw); // 記住名字供下次預填
+  const s = state;
+  const accuracy = s.correctCount / TOTAL_QUESTIONS;
+  const rank = addScore(s.level, raw, s.score, accuracy);
+  lastPlay.level = s.level;
+  lastPlay.recordId = rank ? findRecordId(raw, s.score) : null;
+  showRecordFeedback(rank ? "ranked" : "unranked", rank);
+}
+
+// 找出剛寫入紀錄的 id（供高亮）
+function findRecordId(name, score) {
+  const data = loadScoreboard();
+  const list = data.levels[String(lastPlay.level)];
+  const found = list.find(e => e.name === name && e.score === score);
+  return found ? found.id : null;
+}
+
+// 「跳過」：不記名，直接顯示正向回饋（完全不留紀錄）
+function onSkip() {
+  lastPlay.level = state ? state.level : null;
+  lastPlay.recordId = null;
+  showRecordFeedback("skip");
+}
+
+// ===== S9 排行榜畫面 =====
+let boardTab = 1; // 目前分頁級別
+
+// 開啟排行榜：fromLevel 為剛玩級別（預選）或 null（保持上次睇的級別）
+function openScoreboard(fromLevel) {
+  if (fromLevel) boardTab = fromLevel;
+  document.querySelectorAll(".tab").forEach(t => {
+    t.classList.toggle("selected", Number(t.dataset.tab) === boardTab);
+  });
+  renderScoreboard();
+  showScreen("screen-scoreboard");
+}
+
+// 渲染 Top 10 列表／空狀態
+function renderScoreboard() {
+  const data = loadScoreboard();
+  const list = data.levels[String(boardTab)];
+  const listEl = document.getElementById("score-list");
+  const emptyEl = document.getElementById("score-empty");
+  const emptyBtn = document.getElementById("btn-empty-start");
+  const mascotEl = document.getElementById("board-mascot");
+  const clearBtn = document.getElementById("btn-clear");
+  if (list.length === 0) {
+    listEl.innerHTML = "";
+    emptyEl.style.display = "block";
+    emptyBtn.style.display = "inline-block";
+    mascotEl.style.display = "none";
+    clearBtn.style.display = "none";
+    return;
+  }
+  emptyEl.style.display = "none";
+  emptyBtn.style.display = "none";
+  mascotEl.style.display = "inline-block";
+  clearBtn.style.display = "inline-block";
+  const medals = { 1: "🥇", 2: "🥈", 3: "🥉" };
+  listEl.innerHTML = list.map((e, i) => {
+    const rankStr = medals[i + 1] || String(i + 1);
+    const isNew = e.id && e.id === lastPlay.recordId;
+    return `<div class="score-row${isNew ? " new-record" : ""}">` +
+      `<span class="r">${rankStr}</span>` +
+      `<span class="n">${escapeHTML(e.name)}</span>` +
+      `<span class="s">${e.score}</span>` +
+      `<span class="st">${starsFor(e.accuracy)}</span>` +
+      `<span class="d">${dateLabel(e.ts)}</span>` +
+      `</div>`;
+  }).join("");
+}
+
+// 清空所有紀錄（確認後）
+function clearAllRecords() {
+  const data = { version: 1, levels: { "1": [], "2": [] } };
+  try { localStorage.setItem(SB_KEY, JSON.stringify(data)); } catch (e) { /* 忽略 */ }
+  lastPlay.recordId = null;
+  renderScoreboard();
 }
 
 // ---------- 畫面切換 ----------
@@ -732,8 +1148,9 @@ function showScreen(id) {
 }
 
 // ---------- 事件綁定 ----------
-// S1：開始遊戲 → 難度選擇
+// S1：開始遊戲 → 難度選擇；🏆 排行榜 → S9
 document.getElementById("btn-start").addEventListener("click", () => showScreen("screen-level"));
+document.getElementById("btn-scoreboard").addEventListener("click", () => openScoreboard(null));
 // S2：返回開始頁；點難度卡片直接開始（無二次確認）
 document.getElementById("btn-back-start").addEventListener("click", () => showScreen("screen-start"));
 document.querySelectorAll(".level-card").forEach(card => {
@@ -744,8 +1161,37 @@ document.querySelectorAll(".level-card").forEach(card => {
   document.getElementById(`opt-${i}`).addEventListener("click", () => onAnswer(i));
 });
 // S7：成績頁導航
+// v1.2：名字記錄完成前直接離開＝等於跳過（再玩一次/回主頁均不記名）
 document.getElementById("btn-again").addEventListener("click", () => showScreen("screen-level")); // 再玩一次 → 難度選擇
 document.getElementById("btn-home").addEventListener("click", () => showScreen("screen-start"));  // 回主頁
+document.getElementById("btn-record").addEventListener("click", onRecord);
+document.getElementById("btn-skip").addEventListener("click", onSkip);
+document.getElementById("btn-view-board").addEventListener("click", () => openScoreboard(lastPlay.level));
+// 輸入框按 Enter 也觸發記錄
+document.getElementById("name-input").addEventListener("keydown", e => {
+  if (e.key === "Enter") onRecord();
+});
+// S9：分頁切換
+document.querySelectorAll(".tab").forEach(t => {
+  t.addEventListener("click", () => {
+    boardTab = Number(t.dataset.tab);
+    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("selected", x === t));
+    renderScoreboard();
+  });
+});
+document.getElementById("btn-back-from-scoreboard").addEventListener("click", () => showScreen("screen-start"));
+document.getElementById("btn-empty-start").addEventListener("click", () => showScreen("screen-level"));
+// S9：清空紀錄 → 家長式確認 modal（預設取消）
+document.getElementById("btn-clear").addEventListener("click", () => {
+  document.getElementById("clear-modal").classList.add("show");
+});
+document.getElementById("btn-clear-cancel").addEventListener("click", () => {
+  document.getElementById("clear-modal").classList.remove("show");
+});
+document.getElementById("btn-clear-confirm").addEventListener("click", () => {
+  document.getElementById("clear-modal").classList.remove("show");
+  clearAllRecords();
+});
 </script>
 </body>
 </html>
