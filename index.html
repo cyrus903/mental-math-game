@@ -436,7 +436,7 @@
 <div id="screen-start" class="screen active">
   <div class="mascot" id="mascot-start">🐥</div>
   <h1 class="title">心算大挑戰！</h1>
-  <p class="subtitle">限時挑戰你的心算力，20 題看你多厲害！</p>
+  <p class="subtitle">限時挑戰你的心算力，10 題看你多厲害！</p>
   <div class="mascot-say">🐥 計數雞：「一起來玩吧！」</div>
   <br>
   <button class="btn" id="btn-start">開始遊戲 🚀</button>
@@ -484,7 +484,7 @@
   <div id="timer-bar-wrap"><div id="timer-bar"></div></div>
   <div id="timer-text">⏱ 20 秒</div>
   <div id="star-progress"></div>
-  <div id="progress">第 1 題 / 共 20 題</div>
+  <div id="progress">第 1 題 / 共 10 題</div>
   <div id="score">分數：0</div>
   <div id="question-wrap">
     <div id="question">1 + 1 = ?</div>
@@ -578,11 +578,11 @@
  *      移除乘除與原 Level 3；限時沿用 L1 20s / L2 15s
  *   2. 遊戲中回饋：答對綠色 ✓、答錯紅色 ✗（徽章在被點選項右上角）
  *   3. 趣味化 layout：2 張難度卡、計數雞吉祥物、星星進度條、combo 鼓勵語
- * 局格式：固定 20 題，每題獨立限時，單題超時視為未作答並跳下一題。
+ * 局格式：固定 10 題，每題獨立限時，單題超時視為未作答並跳下一題。
  * ========================================================= */
 
 // ---------- 常數設定 ----------
-const TOTAL_QUESTIONS = 20; // 每局固定 20 題
+const TOTAL_QUESTIONS = 10; // 每局固定 10 題（v1.3.3 由 20 題縮短，C 決定）
 // 難度設定表（scope-v1.1：僅 2 級、僅加減）
 const LEVELS = {
   1: { name: "小小新手", perQTime: 20, maxNum: 10 }, // 運算元與結果 ≤10
@@ -664,7 +664,7 @@ function qKey(q) {
   return `${q.a}${q.op}${q.b}`;
 }
 
-// 生成一局 20 題：無重複題、無連續相同組合（§2 規則 3、4）
+// 生成一局 10 題：無重複題、無連續相同組合（§2 規則 3、4）
 function makeQuiz(level) {
   const quiz = [];
   const seen = new Set();
@@ -915,7 +915,7 @@ function nextQuestion() {
   const s = state;
   s.current++;
   if (s.current >= TOTAL_QUESTIONS) {
-    endGame(); // 20 題答完 → 結束
+    endGame(); // 10 題答完 → 結束
   } else {
     loadQuestion();
   }
