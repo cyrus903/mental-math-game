@@ -486,7 +486,6 @@
     <button class="option" id="opt-2"></button>
     <button class="option" id="opt-3"></button>
   </div>
-  <div class="mascot-mini" id="mascot-game">🐥</div>
 </div>
 
 <!-- 超時全屏提示（S4） -->
@@ -800,6 +799,7 @@ function showBubble(text) {
 // 切換角落吉祥物表情動畫（答對跳動／答錯溫和搖頭）
 function mascotReact(isCorrect) {
   const m = document.getElementById("mascot-game");
+  if (!m) return; // v1.2.1：遊戲中吉祥物已移除
   m.classList.remove("happy", "sad");
   void m.offsetWidth; // 強制 reflow 以重播動畫
   m.classList.add(isCorrect ? "happy" : "sad");
